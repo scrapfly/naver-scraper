@@ -9,7 +9,7 @@
 
 Choose `scrape_web_search` or `scrape_image_search` for a query. Use `scrape_news_article` or `scrape_blog_post` to read specific URLs.
 
-[Guide](https://scrapfly.io/blog/posts/how-to-scrape-naver) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/naver-scraper.md)
+[Extracted fields](#extracted-fields) · [Guide](https://scrapfly.io/blog/posts/how-to-scrape-naver) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/naver-scraper.md)
 
 ## Choose a function
 
@@ -34,6 +34,115 @@ poetry run python run.py scrape_web_search '{"query": "QUERY", "max_pages": 1}'
 The command prints JSON to standard output. Add `> result.json` to save it. A single call can fetch multiple pages and use [API credits](https://scrapfly.io/pricing). Only request data you have permission to access.
 
 If the command reports a missing argument, check the required inputs above. To test the launcher without sending requests, run `python -m unittest -v test_preview`.
+
+## Extracted fields
+
+Each JSON Schema lists common fields. A page may omit some of them.
+
+### `scrape_web_search`
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string"},
+          "url": {"type": "string"},
+          "snippet": {"type": "string"},
+          "source": {"type": ["string", "null"]},
+          "rank": {"type": "integer"}
+        }
+      }
+    },
+    "max_pages": {"type": "integer"}
+  }
+}
+```
+
+<details>
+<summary><code>scrape_blog_post</code> · url, title, content, author</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "url": {"type": "string"},
+      "title": {"type": "string"},
+      "content": {"type": "string"},
+      "author": {"type": ["string", "null"]},
+      "date": {"type": ["string", "null"]},
+      "images": {"type": "array", "items": {"type": "string"}},
+      "category": {"type": ["string", "null"]}
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>scrape_image_search</code> · results</summary>
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string"},
+          "link": {"type": "string"},
+          "source": {"type": ["string", "null"]},
+          "image_url": {"type": "string"},
+          "thumbnail_url": {"type": "string"},
+          "img_id": {"type": "string"},
+          "color": {"type": "string"},
+          "date": {"type": "string"},
+          "writer": {"type": "string"},
+          "domain": {"type": "string"},
+          "rank": {"type": "integer"}
+        }
+      }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><code>scrape_news_article</code> · url, title, description, content</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "url": {"type": "string"},
+      "title": {"type": "string"},
+      "description": {"type": ["string", "null"]},
+      "content": {"type": "string"},
+      "press": {"type": ["string", "null"]},
+      "date": {"type": ["string", "null"]},
+      "modified_date": {"type": ["string", "null"]},
+      "images": {"type": "array", "items": {"type": "string"}},
+      "sections": {"type": "array", "items": {"type": "string"}},
+      "origin_url": {"type": ["string", "null"]}
+    }
+  }
+}
+```
+
+</details>
 
 ## Source
 
